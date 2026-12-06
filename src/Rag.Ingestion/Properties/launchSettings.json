@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Rag.Ingestion": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}
