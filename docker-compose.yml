@@ -1,18 +1,20 @@
+name: rag-dotnet                           # fixed project name so container/volume names don't depend on the folder name
+
 services:
   db:
-    image: pgvector/pgvector:pg17          # Postgres 17 with the pgvector extension preinstalled
+    image: pgvector/pgvector:pg17          # official image: PostgreSQL 17 with pgvector preinstalled
     container_name: rag-db
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-rag}  # values come from the gitignored .env file
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}  # fail fast if missing
-      POSTGRES_DB: ${POSTGRES_DB:-rag}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
     ports:
-      - "5433:5432"                        # host:container; 5433 on the host because 5432 is used by another local Postgres
+      - "${POSTGRES_HOST_PORT:-5433}:5432" # host:container; host 5432 is already used by another local Postgres
     volumes:
-      - pgdata:/var/lib/postgresql/data    # named volume so data survives container restarts (pg17 path)
-      - ./db/init:/docker-entrypoint-initdb.d:ro  # scripts here run once, only on an empty data dir
+      - pgdata:/var/lib/postgresql/data    # named volume: data survives container recreation
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro  # runs once, only when the data dir is empty
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]  # $$ = evaluated inside the container
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]  # $$ = expanded inside the container
       interval: 5s
       timeout: 3s
       retries: 10
