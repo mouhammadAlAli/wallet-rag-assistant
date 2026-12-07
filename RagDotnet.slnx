@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Rag.Answer/Rag.Answer.csproj" />
     <Project Path="src/Rag.Ingestion/Rag.Ingestion.csproj" />
   </Folder>
 </Solution>
